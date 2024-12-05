@@ -1,11 +1,11 @@
 const express = require('express');
-const cors = require ('cors');
+const cors = require('cors');
 const { MongoClient, ServerApiVersion } = require("mongodb");
 require('dotenv').config();
 
-const app = express();
 const port = process.env.PORT || 5000;
 
+const app = express();
 app.use(cors());
 app.use(express.json());
 
@@ -31,13 +31,24 @@ async function run() {
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
 
     const myDB = client.db("myDB");
-    const equipmentCollection = myDB.collection("equipments");
+    const equipmentCollection = myDB.collection('equipmentCollection');
 
-    const newEquipment = req.body;
-    console.log("new equipment:", newEquipment)
-    const result = await myColl.insertOne(newEquipment);
-    res.send(result)
+    // read-Equipment from db
+    app.get('/equipments', async (req, res) => {
+      const cursor = equipmentCollection.find();
+      const result = await cursor.toArray();
+      res.send(result)
+    })
     
+    // add-Equipment to db
+    app.post('/equipments', async (req, res) => {
+
+      const newEquipment = req.body;
+      console.log("new equipment:", newEquipment);
+      const result = await equipmentCollection.insertOne(newEquipment);
+      res.send(result)
+    })
+
   }
   finally {
     // Ensures that the client will close when you finish/error
@@ -60,9 +71,9 @@ run().catch(console.dir);
 
 
 
-app.get('/', (req, res) =>{
-    res.send("sports-store-server starts!")
+app.get('/', (req, res) => {
+  res.send("sports-store-server starts!")
 })
-app.listen(port, ()=>{
-    console.log(`port is running on port no.: ${port}! ! :)`)
+app.listen(port, () => {
+  console.log(`port is running on port no.: ${port}! ! :)`)
 })
