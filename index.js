@@ -32,6 +32,7 @@ async function run() {
 
     const myDB = client.db("myDB");
     const equipmentCollection = myDB.collection('equipmentCollection');
+    const userCollection = myDB.collection('users');
 
     // read-Equipment from db
     app.get('/equipments', async (req, res) => {
@@ -57,7 +58,57 @@ async function run() {
       res.send(result)
     })
 
+    //update-equipment-in-DB
+
+    app.put('/equipments/:id', async (req, res) => {
+      const id = req.params.id;
+      const filter = { _id: new ObjectId(id) };
+      const options = { upsert: true };
+      const updatedDoc = {
+        $set: req.body,
+      }
+      const result = await equipmentCollection.updateOne(filter, updatedDoc, options);
+      res.send(result);
+    })
+    // users
+
+    app.get('/users', async (req, res) => {
+      const cursor = userCollection.find();
+      const result = await cursor.toArray();
+      res.send(result);
+    })
+    app.get('/users/:id', async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await userCollection.findOne(query);
+      res.send(result)
+    })
+
+    app.post('/users', async (req, res) => {
+      const newUser = req.body;
+      console.log("newUser:", newUser);
+
+      const result = await userCollection.insertOne(newUser)
+      res.send(result);
+    })
+    
+    // app.put('/users/:id', async (req, res) => {
+    //   const id = req.params.id;
+    //   const filter = { _id: new ObjectId(id) };
+    //   const options = { upsert: true };
+    //   const updatedDoc = {
+    //     $set: req.body,
+    //   }
+    //   const result = await userCollection.updateOne(filter, updatedDoc, options);
+    //   res.send(result);
+    // })
+
+
   }
+
+
+
+
   finally {
     // Ensures that the client will close when you finish/error
     // await client.close();
