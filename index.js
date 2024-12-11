@@ -36,27 +36,28 @@ async function run() {
 
     // read-all-Equipment from db
     app.get('/equipments', async (req, res) => {
-      const cursor = equipmentCollection.find();
+      const cursor = equipmentCollection.find().limit(6)
+;
       const result = await cursor.toArray();
       res.send(result)
     })
     // read-specific-Equipment from db
-    app.get('/equipments', async (req, res) => {
-      console.log(req.query);
+    // app.get('/equipments', async (req, res) => {
+    //   console.log(req.query);
 
-      const { search } = req.query;
-      console.log(search)
-      let option = {};
-      if (search) {
-        let option = { userEmail: search }
-      }
+    //   const { search } = req.query;
+    //   console.log(search)
+    //   let option = {};
+    //   if (search) {
+    //     let option = { userEmail: search }
+    //   }
 
-      const cursor = equipmentCollection.find(option);
-      const result = await cursor.toArray();
-      console.log(result);
-      res.send(result);
+    //   const cursor = equipmentCollection.find(option);
+    //   const result = await cursor.toArray();
+    //   console.log(result);
+    //   res.send(result);
 
-    })
+    // })
 
     // read-specific-Equipment from db
     app.get('/equipments/:id', async (req, res) => {
